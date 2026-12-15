@@ -10,4 +10,5 @@ import java.lang.annotation.Target;
 public @interface Mapping {
 String url();
 String method() default "GET";
+boolean json() default false;
 }

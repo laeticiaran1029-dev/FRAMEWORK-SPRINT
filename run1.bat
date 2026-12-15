@@ -1,8 +1,12 @@
 @echo off
 setlocal EnableDelayedExpansion
 
-:: 1. Se placer dans le dossier du Framework
-cd /d "C:\web dyn\FRAMEWORK_fra\Framework"
+:: 1. Se placer dans le dossier du Framework (celui qui contient CE script,
+::    quel que soit l'endroit ou le projet a ete deplace/clone)
+cd /d "%~dp0"
+
+:: -- Dossier racine du projet (parent de Framework\) --
+for %%I in ("%~dp0..") do set "ROOT_DIR=%%~fI"
 
 :: 2. Définition des variables
 set "APP_NAME=framework"
@@ -10,14 +14,21 @@ set "JAR_NAME=framework.jar"
 set "SRC_DIR=src\main\java"
 set "WEB_DIR=src\main\webapp"
 set "BUILD_DIR=build"
-set "TOMCAT=C:\apache-tomcat-10.1.55"
+
+:: -- TOMCAT : utilise CATALINA_HOME s'il est defini dans l'environnement,
+::    sinon retombe sur cette valeur par defaut a adapter une seule fois --
+if defined CATALINA_HOME (
+    set "TOMCAT=%CATALINA_HOME%"
+) else (
+    set "TOMCAT=C:\apache-tomcat-10.1.55"
+)
 set "SERVLET_API_JAR=%TOMCAT%\lib\servlet-api.jar"
 
 
-set "SPRING_LIB=C:\web dyn\FRAMEWORK_fra\lib"
+set "SPRING_LIB=%ROOT_DIR%\lib"
 
-:: -- NOUVEAU : Chemin vers le dossier lib de testApplication --
-set "TEST_APP_LIB=C:\web dyn\FRAMEWORK_fra\testApplication\lib"
+:: -- Chemin vers le dossier lib de testApplication --
+set "TEST_APP_LIB=%ROOT_DIR%\testApplication\lib"
 
 :: 3. Nettoyage et préparation du dossier build
 if exist "%BUILD_DIR%" rmdir /S /Q "%BUILD_DIR%"
@@ -50,7 +61,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-cd /d "C:\web dyn\FRAMEWORK_fra\Framework"
+cd /d "%~dp0"
 
 echo.
 echo --- Copie du JAR vers testApplication ---
